@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\InPortalSsoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Public\ProgramPublicController;
@@ -12,6 +13,9 @@ Route::get('/', function () {
     }
     return redirect()->route('login');
 })->middleware('tenant');
+
+Route::get('/sso/in', [InPortalSsoController::class, 'redirectToInPortal'])->name('sso.in');
+Route::get('/sso/callback', [InPortalSsoController::class, 'callback'])->name('sso.callback');
 
 // 2. Auth and General Dashboard Routes
 Route::middleware(['auth', 'verified'])->group(function () {

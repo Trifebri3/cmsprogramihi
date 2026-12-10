@@ -14,6 +14,13 @@ return [
     |
     */
 
+    'in_portal' => [
+        'url' => rtrim((string) env('IN_PORTAL_URL', 'https://in.instituthijauindonesia.or.id'), '/'),
+        'api_url' => rtrim((string) env('IN_PORTAL_API_URL', 'https://in.instituthijauindonesia.or.id/api'), '/'),
+        'api_key' => (string) env('IN_PORTAL_API_KEY', 'T3kno_Hijau_2026_Key_Rahasia_Banget'),
+        'app_slug' => env('IN_PORTAL_APP_SLUG', 'profil-ihi'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
