@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -66,6 +67,12 @@ class InPortalSsoController extends Controller
                 abort(403, 'Akun Anda belum memiliki role akses ke Web Profil Program IHI.');
             }
 
+            $managedProgramId = $portalUser['managed_program_id'] ?? null;
+            $programId = null;
+            if (!$isDtiSuperAdmin && $managedProgramId) {
+                $programId = Program::where('id', $managedProgramId)->value('id');
+            }
+
             $user = User::where('email', $email)->first();
             if (!$user) {
                 $user = User::create([
@@ -73,11 +80,13 @@ class InPortalSsoController extends Controller
                     'email' => $email,
                     'password' => Hash::make(Str::random(32)),
                     'email_verified_at' => now(),
+                    'program_id' => $programId,
                 ]);
             } else {
                 $user->forceFill([
                     'name' => (string) ($portalUser['name'] ?? $user->name),
                     'email_verified_at' => $user->email_verified_at ?? now(),
+                    'program_id' => $isDtiSuperAdmin ? null : ($programId ?? $user->program_id),
                 ])->save();
             }
 
@@ -91,5 +100,19 @@ class InPortalSsoController extends Controller
         } catch (\Throwable $e) {
             return redirect()->route('login')->with('status', 'Gagal memverifikasi SSO IN Portal: ' . $e->getMessage());
         }
+    }
+
+    public function programsList(Request $request)
+    {
+        $expectedKey = (string) config('services.in_portal.api_key', '');
+        $providedKey = (string) $request->header('X-IN-API-KEY', '');
+
+        if ($expectedKey !== '' && !hash_equals($expectedKey, $providedKey)) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        return response()->json([
+            'programs' => Program::orderBy('name')->get(['id', 'name', 'slug']),
+        ]);
     }
 }

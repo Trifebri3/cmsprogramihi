@@ -16,6 +16,7 @@ Route::get('/', function () {
 
 Route::get('/sso/in', [InPortalSsoController::class, 'redirectToInPortal'])->name('sso.in');
 Route::get('/sso/callback', [InPortalSsoController::class, 'callback'])->name('sso.callback');
+Route::get('/api/programs-list', [InPortalSsoController::class, 'programsList'])->name('api.programs-list');
 
 // 2. Auth and General Dashboard Routes
 Route::middleware(['auth', 'verified'])->group(function () {
